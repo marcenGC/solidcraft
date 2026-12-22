@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  TEST_REF: 0c1426cfc20ca058377d5485e19b1491f9109ba9
+  TEST_REF: 61f259ca6f6b4b6d2bb9ef8abd7bf1669fd063c5
   CARGO_TERM_COLOR: never
   CARGO_INCREMENTAL: 0
   CARGO_BUILD_JOBS: 1
@@ -65,13 +65,14 @@ jobs:
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
           cargo test --profile ci --locked -p solidcraft-ui-egui --lib --no-run 2>&1 | tee reports/ui-build.txt
-      - name: Run both mouse gesture regression tests
+      - name: Run all three mouse gesture regression tests
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         shell: bash
         run: |
           cargo test --profile ci --locked -p solidcraft-ui-egui --lib -- mouse_gesture::tests::gesture_tool_ --test-threads=1 --format pretty 2>&1 | tee reports/ui-regression-tests.txt
           grep -F 'mouse_gesture::tests::gesture_tool_labels_are_localized ... ok' reports/ui-regression-tests.txt
           grep -F 'mouse_gesture::tests::gesture_tool_search_matches_localized_labels ... ok' reports/ui-regression-tests.txt
+          grep -F 'mouse_gesture::tests::gesture_tool_search_matches_hebrew_reading_order ... ok' reports/ui-regression-tests.txt
       - name: Run all mouse gesture tests
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         shell: bash
